@@ -3,47 +3,26 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\UpdateReportCardItemRequest;
+use App\Models\ReportCardItem;
+use Illuminate\Http\JsonResponse;
 
 class ReportCardItemController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Update the teacher comment on a report card item.
      */
-    public function index()
-    {
-        //
-    }
+    public function update(
+        UpdateReportCardItemRequest $request,
+        ReportCardItem $reportCardItem
+    ): JsonResponse {
+        $reportCardItem->update($request->validated());
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $reportCardItem->load('subject');
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return response()->json([
+            'message' => 'Report card item comment updated successfully.',
+            'data' => $reportCardItem,
+        ]);
     }
 }

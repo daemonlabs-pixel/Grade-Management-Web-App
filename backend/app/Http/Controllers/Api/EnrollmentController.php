@@ -3,47 +3,125 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEnrollmentRequest;
+use App\Http\Requests\UpdateEnrollmentRequest;
+use App\Models\Enrollment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class EnrollmentController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Ensure that only administrators can manage enrollments.
      */
-    public function index()
+    private function authorizeAdmin(Request $request): void
     {
-        //
+        abort_unless(
+            $request->user()?->role === 'ADMIN',
+            403,
+            'Only administrators can manage enrollments.'
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display a listing of enrollments.
      */
-    public function store(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $enrollments = Enrollment::with([
+            'student',
+            'schoolClass',
+            'academicYear',
+        ])
+            ->latest()
+            ->paginate(15);
+
+        return response()->json($enrollments);
     }
 
     /**
-     * Display the specified resource.
+     * Store a newly created enrollment.
      */
-    public function show(string $id)
+    public function store(StoreEnrollmentRequest $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+       $enrollment = Enrollment::create($request->validated())->refresh();
+
+        return response()->json([
+            'message' => 'Enrollment created successfully.',
+            'enrollment' => $enrollment->load([
+                'student',
+                'schoolClass',
+                'academicYear',
+            ]),
+        ], 201);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Display the specified enrollment.
      */
-    public function update(Request $request, string $id)
-    {
-        //
+    public function show(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        return response()->json([
+            'enrollment' => $enrollment->load([
+                'student',
+                'schoolClass',
+                'academicYear',
+            ]),
+        ]);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Update the specified enrollment.
      */
-    public function destroy(string $id)
-    {
-        //
+    public function update(
+        UpdateEnrollmentRequest $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        $enrollment->update($request->validated());
+
+        return response()->json([
+            'message' => 'Enrollment updated successfully.',
+            'enrollment' => $enrollment->fresh([
+                'student',
+                'schoolClass',
+                'academicYear',
+            ]),
+        ]);
+    }
+
+    /**
+     * Remove the specified enrollment.
+     */
+    public function destroy(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        $hasGrades = $enrollment->grades()->exists();
+        $hasDeliberationResults = $enrollment->deliberationResults()->exists();
+        $hasReportCards = $enrollment->reportCards()->exists();
+
+        if ($hasGrades || $hasDeliberationResults || $hasReportCards) {
+            return response()->json([
+                'message' => 'This enrollment cannot be deleted because it has associated academic records.',
+            ], 409);
+        }
+
+        $enrollment->delete();
+
+        return response()->json([
+            'message' => 'Enrollment deleted successfully.',
+        ]);
     }
 }

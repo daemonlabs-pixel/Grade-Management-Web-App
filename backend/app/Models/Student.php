@@ -11,7 +11,6 @@ class Student extends Model
      * Attributes that can be assigned in bulk.
      */
     protected $fillable = [
-        'user_id',
         'first_name',
         'last_name',
         'date_of_birth',

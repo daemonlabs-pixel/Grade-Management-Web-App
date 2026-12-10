@@ -13,7 +13,6 @@ class Guardian extends Model
      * Attributes that can be assigned through mass assignment.
      */
     protected $fillable = [
-        'user_id',
         'first_name',
         'last_name',
         'phone_number',

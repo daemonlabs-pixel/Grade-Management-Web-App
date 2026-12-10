@@ -3,47 +3,146 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreStudentGuardianRequest;
+use App\Http\Requests\UpdateStudentGuardianRequest;
+use App\Models\StudentGuardian;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentGuardianController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Ensure that only administrators can manage student-guardian associations.
      */
-    public function index()
+    private function authorizeAdmin(Request $request): void
     {
-        //
+        abort_unless(
+            $request->user()?->role === 'ADMIN',
+            403,
+            'Only administrators can manage student-guardian associations.'
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display a listing of student-guardian associations.
      */
-    public function store(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $studentGuardians = StudentGuardian::with([
+            'student',
+            'guardian',
+        ])
+            ->latest()
+            ->paginate(15);
+
+        return response()->json($studentGuardians);
     }
 
     /**
-     * Display the specified resource.
+     * Store a newly created student-guardian association.
      */
-    public function show(string $id)
+    public function store(StoreStudentGuardianRequest $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $studentGuardian = DB::transaction(function () use ($request) {
+            $data = $request->validated();
+
+            // Ensure that a student has only one primary contact.
+            if ($data['is_primary_contact'] ?? false) {
+                StudentGuardian::where('student_id', $data['student_id'])
+                    ->where('is_primary_contact', true)
+                    ->update(['is_primary_contact' => false]);
+            }
+
+            return StudentGuardian::create($data);
+        });
+
+        return response()->json([
+            'message' => 'Student-guardian association created successfully.',
+            'student_guardian' => $studentGuardian->load([
+                'student',
+                'guardian',
+            ]),
+        ], 201);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Display the specified student-guardian association.
      */
-    public function update(Request $request, string $id)
-    {
-        //
+    public function show(
+        Request $request,
+        StudentGuardian $studentGuardian
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        return response()->json([
+            'student_guardian' => $studentGuardian->load([
+                'student',
+                'guardian',
+            ]),
+        ]);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Update the specified student-guardian association.
      */
-    public function destroy(string $id)
-    {
-        //
+    public function update(
+        UpdateStudentGuardianRequest $request,
+        StudentGuardian $studentGuardian
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        $updatedStudentGuardian = DB::transaction(function () use (
+            $request,
+            $studentGuardian
+        ) {
+            $data = $request->validated();
+
+            $studentId = $data['student_id'] ?? $studentGuardian->student_id;
+
+            $isPrimaryContact = $data['is_primary_contact']
+                ?? $studentGuardian->is_primary_contact;
+
+            // If this association becomes the primary contact,
+            // unset the previous primary contact for that student.
+            if ($isPrimaryContact) {
+                StudentGuardian::where('student_id', $studentId)
+                    ->where('id', '!=', $studentGuardian->id)
+                    ->where('is_primary_contact', true)
+                    ->update(['is_primary_contact' => false]);
+            }
+
+            $studentGuardian->update($data);
+
+            return $studentGuardian->fresh([
+                'student',
+                'guardian',
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Student-guardian association updated successfully.',
+            'student_guardian' => $updatedStudentGuardian,
+        ]);
+    }
+
+    /**
+     * Remove the specified student-guardian association.
+     */
+    public function destroy(
+        Request $request,
+        StudentGuardian $studentGuardian
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        $studentGuardian->delete();
+
+        return response()->json([
+            'message' => 'Student-guardian association deleted successfully.',
+        ]);
     }
 }
