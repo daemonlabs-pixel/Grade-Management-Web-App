@@ -95,6 +95,8 @@ class UpdateGradeRequest extends FormRequest
                 'nullable',
                 'string',
             ],
+
+           'reason' => ['sometimes', 'nullable', 'string', 'min:3'],
         ];
     }
 
@@ -111,6 +113,32 @@ class UpdateGradeRequest extends FormRequest
 
                 // Retrieve the existing grade.
                 $grade = $this->route('grade');
+
+                $oldScore = $grade->score === null
+                    ? null
+                    : (float) $grade->score;
+
+                $newScore = $this->input('score', $oldScore);
+
+                $newScore = $newScore === null
+                    ? null
+                    : (float) $newScore;
+
+                $oldStatus = $grade->status;
+                $newStatus = $this->input('status', $oldStatus);
+
+                $gradeValuesChanged =
+                    $oldScore !== $newScore ||
+                    $oldStatus !== $newStatus;
+
+                $reason = trim((string) $this->input('reason', ''));
+
+                if ($gradeValuesChanged && mb_strlen($reason) < 3) {
+                    $validator->errors()->add(
+                        'reason',
+                        'A reason of at least 3 characters is required when changing the score or status.'
+                    );
+                }
 
                 // Determine the effective values.
                 $status = $this->input('status', $grade->status);

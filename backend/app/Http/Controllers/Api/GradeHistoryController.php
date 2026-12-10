@@ -3,47 +3,58 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\GradeHistory;
 use Illuminate\Http\Request;
 
 class GradeHistoryController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Ensure that only administrators can access grade history.
      */
-    public function index()
+    private function authorizeAdmin(Request $request): void
     {
-        //
+        abort_unless(
+            $request->user()?->role === 'ADMIN',
+            403,
+            'Only administrators can access grade history.'
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display a paginated list of grade history records.
      */
-    public function store(Request $request)
+    public function index(Request $request)
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $histories = GradeHistory::with([
+            'grade.enrollment',
+            'grade.assessment',
+            'grade.schoolClass',
+            'changedBy',
+        ])
+            ->orderByDesc('created_at')
+            ->paginate(15);
+
+        return response()->json($histories);
     }
 
     /**
-     * Display the specified resource.
+     * Display a specific grade history record.
      */
-    public function show(string $id)
+    public function show(Request $request, GradeHistory $grade_history)
     {
-        //
-    }
+        $this->authorizeAdmin($request);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $grade_history->load([
+            'grade.enrollment',
+            'grade.assessment',
+            'grade.schoolClass',
+            'changedBy',
+        ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return response()->json([
+            'data' => $grade_history,
+        ]);
     }
 }

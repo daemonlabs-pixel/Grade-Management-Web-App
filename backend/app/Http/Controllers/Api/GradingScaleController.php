@@ -3,47 +3,105 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGradingScaleRequest;
+use App\Http\Requests\UpdateGradingScaleRequest;
+use App\Models\GradingScale;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class GradingScaleController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Ensure that only administrators can manage grading scales.
      */
-    public function index()
+    private function authorizeAdmin(Request $request): void
     {
-        //
+        abort_unless(
+            $request->user()?->role === 'ADMIN',
+            403,
+            'Only administrators can manage grading scales.'
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display all grading scales.
      */
-    public function store(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $gradingScales = GradingScale::query()
+            ->orderBy('name')
+            ->paginate(15);
+
+        return response()->json($gradingScales);
     }
 
     /**
-     * Display the specified resource.
+     * Store a newly created grading scale.
      */
-    public function show(string $id)
+    public function store(StoreGradingScaleRequest $request): JsonResponse
     {
-        //
+        $this->authorizeAdmin($request);
+
+        $gradingScale = GradingScale::create($request->validated());
+
+        return response()->json([
+            'message' => 'Grading scale created successfully.',
+            'grading_scale' => $gradingScale,
+        ], 201);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Display the specified grading scale.
      */
-    public function update(Request $request, string $id)
-    {
-        //
+    public function show(
+        Request $request,
+        GradingScale $grading_scale
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        return response()->json([
+            'grading_scale' => $grading_scale,
+        ], 200);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Update the specified grading scale.
      */
-    public function destroy(string $id)
-    {
-        //
+    public function update(
+        UpdateGradingScaleRequest $request,
+        GradingScale $grading_scale
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        $grading_scale->update($request->validated());
+
+        return response()->json([
+            'message' => 'Grading scale updated successfully.',
+            'grading_scale' => $grading_scale->refresh(),
+        ], 200);
+    }
+
+    /**
+     * Remove the specified grading scale.
+     */
+    public function destroy(
+        Request $request,
+        GradingScale $grading_scale
+    ): JsonResponse {
+        $this->authorizeAdmin($request);
+
+        if ($grading_scale->assessments()->exists()) {
+            return response()->json([
+                'message' => 'This grading scale cannot be deleted because it is associated with existing assessments.',
+            ], 409);
+        }
+
+        $grading_scale->delete();
+
+        return response()->json([
+            'message' => 'Grading scale deleted successfully.',
+        ], 200);
     }
 }

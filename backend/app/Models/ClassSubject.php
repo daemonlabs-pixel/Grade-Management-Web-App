@@ -72,4 +72,15 @@ class ClassSubject extends Model
     {
         return $this->hasMany(Assessment::class, 'class_subject_id');
     }
+
+    /**
+     * Get all deliberation results associated with this class-subject.
+     *
+     * Teacher proposals reference a specific class-subject association.
+     * Official overall results have a NULL class_subject_id.
+     */
+    public function deliberationResults(): HasMany
+    {
+        return $this->hasMany(DeliberationResult::class, 'class_subject_id');
+    }
 }

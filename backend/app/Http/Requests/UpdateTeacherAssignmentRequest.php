@@ -2,18 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Models\TeacherAssignment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateTeacherAssignmentRequest extends FormRequest
 {
     /**
      * Determine whether the authenticated user can update
      * a teacher assignment.
-     *
-     * More specific authorization will be handled through
-     * policies or permissions.
      */
     public function authorize(): bool
     {
@@ -23,25 +21,11 @@ class UpdateTeacherAssignmentRequest extends FormRequest
     /**
      * Get the validation rules for updating a teacher assignment.
      *
-     * Only the fields provided in the request will be validated.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        // Retrieve the TeacherAssignment model from the route.
-        $teacherAssignment = $this->route('teacher_assignment');
-
-        // Use the submitted teacher_id if provided;
-        // otherwise, retain the currently assigned teacher.
-        $teacherId = $this->input(
-            'teacher_id',
-            $teacherAssignment->teacher_id
-        );
-
         return [
-
-            // New teacher, if the assignment is being changed.
             'teacher_id' => [
                 'sometimes',
                 'required',
@@ -49,21 +33,52 @@ class UpdateTeacherAssignmentRequest extends FormRequest
                 'exists:teachers,id',
             ],
 
-            // New class-subject combination, if being changed.
             'class_subject_id' => [
                 'sometimes',
                 'required',
                 'integer',
                 'exists:class_subjects,id',
-
-                // Prevent duplicate assignments while ignoring
-                // the current teacher-assignment record.
-                Rule::unique('teacher_assignments', 'class_subject_id')
-                    ->where('teacher_id', $teacherId)
-                    ->ignore($teacherAssignment->id),
             ],
+        ];
+    }
 
+    /**
+     * Validate the effective teacher and class-subject combination.
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                /** @var TeacherAssignment $teacherAssignment */
+                $teacherAssignment = $this->route('teacher_assignment');
+
+                $teacherId = $this->input(
+                    'teacher_id',
+                    $teacherAssignment->teacher_id
+                );
+
+                $classSubjectId = $this->input(
+                    'class_subject_id',
+                    $teacherAssignment->class_subject_id
+                );
+
+                $duplicateExists = TeacherAssignment::query()
+                    ->where('teacher_id', $teacherId)
+                    ->where('class_subject_id', $classSubjectId)
+                    ->where('id', '!=', $teacherAssignment->id)
+                    ->exists();
+
+                if ($duplicateExists) {
+                    $validator->errors()->add(
+                        'class_subject_id',
+                        'This teacher is already assigned to the selected class-subject combination.'
+                    );
+                }
+            },
         ];
     }
 }
-

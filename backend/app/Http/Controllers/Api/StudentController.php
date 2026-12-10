@@ -31,7 +31,7 @@ class StudentController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        $students = Student::query()
+       $students = Student::with('user')
             ->latest()
             ->paginate(15);
 
@@ -65,7 +65,7 @@ class StudentController extends Controller
         $this->authorizeAdmin($request);
 
         return response()->json([
-            'student' => $student,
+            'student' => $student->load('user'),
         ]);
     }
 
@@ -82,7 +82,7 @@ class StudentController extends Controller
 
         return response()->json([
             'message' => 'Student information updated successfully.',
-            'student' => $student->fresh(),
+            'student' => $student->fresh()->load('user'),
         ]);
     }
 

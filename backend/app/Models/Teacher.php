@@ -15,7 +15,6 @@ class Teacher extends Model
      * optional user account association, and employment details.
      */
     protected $fillable = [
-        'user_id',
         'first_name',
         'last_name',
         'phone_number',
