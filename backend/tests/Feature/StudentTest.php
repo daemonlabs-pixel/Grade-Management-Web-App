@@ -310,6 +310,25 @@ class StudentTest extends TestCase
         ]);
     }
 
+    public function test_linked_student_profile_cannot_be_deleted_or_unlinked_implicitly(): void
+    {
+        Sanctum::actingAs($this->createUser(User::ROLE_ADMIN));
+        $user = $this->createUser(User::ROLE_STUDENT);
+        $student = $this->createStudent();
+        $student->user_id = $user->id;
+        $student->save();
+
+        $this->deleteJson("/api/students/{$student->id}")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Student cannot be deleted while linked to a user account. Unlink the account first.');
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'user_id' => $user->id,
+        ]);
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
+    }
+
     public function test_student_with_enrollments_cannot_be_deleted(): void
     {
         Sanctum::actingAs($this->createUser(User::ROLE_ADMIN));

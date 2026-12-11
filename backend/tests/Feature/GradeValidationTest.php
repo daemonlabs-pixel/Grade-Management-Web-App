@@ -143,6 +143,9 @@ class GradeValidationTest extends TestCase
 
         $this->getJson('/api/grade-validations')
             ->assertForbidden();
+
+        $this->postJson('/api/grade-validations', [])
+            ->assertForbidden();
     }
 
     public function test_admin_can_list_grade_validations(): void

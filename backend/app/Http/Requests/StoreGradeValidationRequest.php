@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\User;
 
 class StoreGradeValidationRequest extends FormRequest
 {
@@ -12,12 +13,11 @@ class StoreGradeValidationRequest extends FormRequest
      * Determine whether the authenticated user can submit
      * grades for validation.
      *
-     * More specific authorization will be handled through
-     * policies or permissions.
+     * Grade validation submissions are an administrator-only operation.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === User::ROLE_ADMIN;
     }
 
     /**

@@ -31,6 +31,24 @@ use App\Http\Controllers\Api\GradingScaleController;
 use App\Http\Controllers\Api\TeacherController;
 
 use App\Http\Controllers\Api\SubjectController;
+use App\Http\Controllers\Api\Teacher\AssignmentController as TeacherAssignmentPortalController;
+use App\Http\Controllers\Api\Teacher\EnrollmentController as TeacherEnrollmentPortalController;
+use App\Http\Controllers\Api\Teacher\AssessmentController as TeacherAssessmentPortalController;
+use App\Http\Controllers\Api\Teacher\GradeController as TeacherGradePortalController;
+use App\Http\Controllers\Api\Teacher\GradeHistoryController as TeacherGradeHistoryPortalController;
+use App\Http\Controllers\Api\Teacher\GradeValidationController as TeacherGradeValidationPortalController;
+use App\Http\Controllers\Api\Teacher\DeliberationController as TeacherDeliberationPortalController;
+use App\Http\Controllers\Api\Teacher\ReportCardController as TeacherReportCardPortalController;
+use App\Http\Controllers\Api\Student\ProfileController as StudentProfilePortalController;
+use App\Http\Controllers\Api\Student\EnrollmentController as StudentEnrollmentPortalController;
+use App\Http\Controllers\Api\Student\GradeController as StudentGradePortalController;
+use App\Http\Controllers\Api\Student\DeliberationResultController as StudentDeliberationResultPortalController;
+use App\Http\Controllers\Api\Student\ReportCardController as StudentReportCardPortalController;
+use App\Http\Controllers\Api\Guardian\StudentController as GuardianStudentPortalController;
+use App\Http\Controllers\Api\Guardian\EnrollmentController as GuardianEnrollmentPortalController;
+use App\Http\Controllers\Api\Guardian\GradeController as GuardianGradePortalController;
+use App\Http\Controllers\Api\Guardian\DeliberationResultController as GuardianDeliberationResultPortalController;
+use App\Http\Controllers\Api\Guardian\ReportCardController as GuardianReportCardPortalController;
 
 // Public authentication routes.
 Route::post('/register', [AuthController::class, 'register']);
@@ -39,60 +57,100 @@ Route::post('/login', [AuthController::class, 'login']);
 // Protected routes requiring authentication.
 Route::middleware('auth:sanctum')->group(function () {
 
-    // Authentication.
+    // Allow logout under auth:sanctum without active/approved restriction.
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', [AuthController::class, 'user']);
 
-    // User account management.
-    Route::apiResource('users', UserController::class)
-        ->only(['index', 'show', 'update']);
+    // Protected routes requiring an approved and active account.
+    Route::middleware('approved.active')->group(function () {
 
-    // Academic management.
-    Route::apiResource('students', StudentController::class);
-    Route::apiResource('academic-years', AcademicYearController::class);
-    Route::apiResource('academic-periods', AcademicPeriodController::class);
-    Route::apiResource('school-classes', SchoolClassController::class);
-    Route::apiResource('education-levels', EducationLevelController::class);
-    Route::apiResource('education-programs', EducationProgramController::class);
-    Route::apiResource('specializations', SpecializationController::class);
-    Route::apiResource('enrollments', EnrollmentController::class);
-    Route::apiResource('guardians', GuardianController::class);
-    Route::apiResource('student-guardians', StudentGuardianController::class);
-    Route::apiResource('deliberations', DeliberationController::class);
-    Route::apiResource('deliberation-results', DeliberationResultController::class);
+        // Authenticated user info.
+        Route::get('/user', [AuthController::class, 'user']);
 
-    // Report cards.
-    Route::post(
-        'report-cards/{report_card}/publish',
-        [ReportCardController::class, 'publish']
-    );
+        // User account management.
+        Route::apiResource('users', UserController::class)
+            ->only(['index', 'show', 'update']);
 
-    Route::apiResource('report-cards', ReportCardController::class);
+        // Academic management.
+        Route::apiResource('students', StudentController::class);
+        Route::apiResource('academic-years', AcademicYearController::class);
+        Route::apiResource('academic-periods', AcademicPeriodController::class);
+        Route::apiResource('school-classes', SchoolClassController::class);
+        Route::apiResource('education-levels', EducationLevelController::class);
+        Route::apiResource('education-programs', EducationProgramController::class);
+        Route::apiResource('specializations', SpecializationController::class);
+        Route::apiResource('enrollments', EnrollmentController::class);
+        Route::apiResource('guardians', GuardianController::class);
+        Route::apiResource('student-guardians', StudentGuardianController::class);
+        Route::apiResource('deliberations', DeliberationController::class);
+        Route::apiResource('deliberation-results', DeliberationResultController::class);
 
-    Route::patch(
-        'report-card-items/{report_card_item}',
-        [ReportCardItemController::class, 'update']
-    );
+        // Report cards.
+        Route::post(
+            'report-cards/{report_card}/publish',
+            [ReportCardController::class, 'publish']
+        );
 
+        Route::apiResource('report-cards', ReportCardController::class);
 
-    Route::apiResource('assessments', AssessmentController::class);
-    Route::apiResource('assessment-types', AssessmentTypeController::class);
+        Route::patch(
+            'report-card-items/{report_card_item}',
+            [ReportCardItemController::class, 'update']
+        );
 
+        Route::apiResource('assessments', AssessmentController::class);
+        Route::apiResource('assessment-types', AssessmentTypeController::class);
 
-    Route::apiResource('grades', GradeController::class);
+        Route::apiResource('grades', GradeController::class);
 
-    Route::apiResource('grade-histories', GradeHistoryController::class)
-        ->only(['index', 'show']);
+        Route::apiResource('grade-histories', GradeHistoryController::class)
+            ->only(['index', 'show']);
 
-    Route::apiResource('grade-validations', GradeValidationController::class)
-        ->only(['index', 'store', 'show', 'update']);
+        Route::apiResource('grade-validations', GradeValidationController::class)
+            ->only(['index', 'store', 'show', 'update']);
 
+        Route::apiResource('class-subjects', ClassSubjectController::class);
+        Route::apiResource('teachers', TeacherController::class);
+        Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
 
-    Route::apiResource('class-subjects', ClassSubjectController::class);
-    Route::apiResource('teachers', TeacherController::class);
-    Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
+        Route::apiResource('grading-scales', GradingScaleController::class);
+        Route::apiResource('subjects', SubjectController::class);
 
-    Route::apiResource('grading-scales', GradingScaleController::class);
-    Route::apiResource('subjects', SubjectController::class);
+        Route::prefix('teacher')->name('teacher.')->group(function () {
+            Route::get('assignments', [TeacherAssignmentPortalController::class, 'index'])->name('assignments.index');
+            Route::get('enrollments', [TeacherEnrollmentPortalController::class, 'index'])->name('enrollments.index');
+            Route::get('enrollments/{enrollment}', [TeacherEnrollmentPortalController::class, 'show'])->name('enrollments.show');
+            Route::get('assessments', [TeacherAssessmentPortalController::class, 'index'])->name('assessments.index');
+            Route::get('assessments/{assessment}', [TeacherAssessmentPortalController::class, 'show'])->name('assessments.show');
+            Route::apiResource('grades', TeacherGradePortalController::class);
+            Route::apiResource('grade-histories', TeacherGradeHistoryPortalController::class)->only(['index', 'show']);
+            Route::apiResource('grade-validations', TeacherGradeValidationPortalController::class)->only(['index', 'store', 'show']);
+            Route::get('deliberations', [TeacherDeliberationPortalController::class, 'index'])->name('deliberations.index');
+            Route::get('deliberations/{deliberation}', [TeacherDeliberationPortalController::class, 'show'])->name('deliberations.show');
+            Route::get('report-cards', [TeacherReportCardPortalController::class, 'index'])->name('report-cards.index');
+            Route::get('report-cards/{report_card}', [TeacherReportCardPortalController::class, 'show'])->name('report-cards.show');
+        });
+
+        Route::prefix('student')->name('student.')->group(function () {
+            Route::get('profile', [StudentProfilePortalController::class, 'show'])->name('profile.show');
+            Route::get('enrollments', [StudentEnrollmentPortalController::class, 'index'])->name('enrollments.index');
+            Route::get('enrollments/{enrollment}', [StudentEnrollmentPortalController::class, 'show'])->name('enrollments.show');
+            Route::get('grades', [StudentGradePortalController::class, 'index'])->name('grades.index');
+            Route::get('grades/{grade}', [StudentGradePortalController::class, 'show'])->name('grades.show');
+            Route::get('deliberation-results', [StudentDeliberationResultPortalController::class, 'index'])->name('deliberation-results.index');
+            Route::get('report-cards', [StudentReportCardPortalController::class, 'index'])->name('report-cards.index');
+            Route::get('report-cards/{report_card}', [StudentReportCardPortalController::class, 'show'])->name('report-cards.show');
+        });
+
+        Route::prefix('guardian')->name('guardian.')->group(function () {
+            Route::get('students', [GuardianStudentPortalController::class, 'index'])->name('students.index');
+            Route::get('students/{student}', [GuardianStudentPortalController::class, 'show'])->name('students.show');
+            Route::get('students/{student}/enrollments', [GuardianEnrollmentPortalController::class, 'index'])->name('students.enrollments.index');
+            Route::get('students/{student}/grades', [GuardianGradePortalController::class, 'index'])->name('students.grades.index');
+            Route::get('students/{student}/deliberation-results', [GuardianDeliberationResultPortalController::class, 'index'])->name('students.deliberation-results.index');
+            Route::get('students/{student}/report-cards', [GuardianReportCardPortalController::class, 'index'])->name('students.report-cards.index');
+            Route::get('students/{student}/report-cards/{report_card}', [GuardianReportCardPortalController::class, 'show'])->name('students.report-cards.show');
+        });
+
+    });
 
 });

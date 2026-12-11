@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Assessment;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,7 @@ class UpdateGradeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === User::ROLE_ADMIN;
     }
 
     /**
@@ -28,45 +29,16 @@ class UpdateGradeRequest extends FormRequest
         // Retrieve the existing grade from the route.
         $grade = $this->route('grade');
 
-        // Use submitted values when available; otherwise, use existing values.
-        $enrollmentId = $this->input('enrollment_id', $grade->enrollment_id);
-        $assessmentId = $this->input('assessment_id', $grade->assessment_id);
         $status = $this->input('status', $grade->status);
-        $classId = $this->input('class_id', $grade->class_id);
 
         // Determine whether the existing or submitted score is available.
         $effectiveScore = $this->input('score', $grade->score);
 
         return [
-            // The enrollment must belong to the selected class.
-            'enrollment_id' => [
-                'sometimes',
-                'required',
-                'integer',
-                Rule::exists('enrollments', 'id')
-                    ->where('class_id', $classId),
-            ],
-
-            // The assessment must belong to the selected class.
-            // A student can have only one grade per assessment.
-            'assessment_id' => [
-                'sometimes',
-                'required',
-                'integer',
-                Rule::exists('assessments', 'id')
-                    ->where('class_id', $classId),
-                Rule::unique('grades', 'assessment_id')
-                    ->where('enrollment_id', $enrollmentId)
-                    ->ignore($grade->id),
-            ],
-
-            // The class must exist.
-            'class_id' => [
-                'sometimes',
-                'required',
-                'integer',
-                'exists:classes,id',
-            ],
+            // Academic ownership is immutable through grade updates.
+            'enrollment_id' => ['missing'],
+            'assessment_id' => ['missing'],
+            'class_id' => ['missing'],
 
             // A score is required when the effective status is GRADED
             // and neither the request nor the existing grade has a score.
@@ -142,15 +114,10 @@ class UpdateGradeRequest extends FormRequest
 
                 // Determine the effective values.
                 $status = $this->input('status', $grade->status);
-                $assessmentId = $this->input(
-                    'assessment_id',
-                    $grade->assessment_id
-                );
                 $score = $this->input('score', $grade->score);
 
                 // Skip further checks if relevant validation has failed.
                 if (
-                    $validator->errors()->has('assessment_id') ||
                     $validator->errors()->has('score') ||
                     $validator->errors()->has('status')
                 ) {
@@ -163,7 +130,7 @@ class UpdateGradeRequest extends FormRequest
                 }
 
                 // Retrieve the assessment associated with this grade.
-                $assessment = Assessment::find($assessmentId);
+                $assessment = Assessment::find($grade->assessment_id);
 
                 // Reject scores exceeding the assessment's maximum.
                 if ($assessment && $score > $assessment->max_score) {

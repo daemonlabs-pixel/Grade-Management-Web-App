@@ -31,6 +31,11 @@ class GradeService
             $reason = $data['reason'] ?? null;
 
             unset($data['reason']);
+            $data = array_intersect_key($data, array_flip([
+                'score',
+                'status',
+                'comments',
+            ]));
 
             $oldScore = $grade->score === null
                 ? null

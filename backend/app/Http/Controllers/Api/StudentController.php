@@ -113,6 +113,12 @@ class StudentController extends Controller
             ], 409);
         }
 
+        if ($student->user_id !== null) {
+            return response()->json([
+                'message' => 'Student cannot be deleted while linked to a user account. Unlink the account first.',
+            ], 409);
+        }
+
         $student->delete();
 
         return response()->json([

@@ -200,6 +200,9 @@ class GradeTest extends TestCase
 
         $this->getJson('/api/grades')
             ->assertForbidden();
+
+        $this->postJson('/api/grades', [])
+            ->assertForbidden();
     }
 
     public function test_admin_can_list_grades(): void
@@ -371,6 +374,36 @@ class GradeTest extends TestCase
             'new_status' => 'GRADED',
             'reason' => 'Correction after review.',
         ]);
+    }
+
+    public function test_grade_ownership_fields_are_prohibited_from_updates(): void
+    {
+        Sanctum::actingAs($this->createUser());
+        $context = $this->createAssessmentContext();
+        $grade = $this->createGrade($context);
+
+        foreach ([
+            'enrollment_id' => $grade->enrollment_id,
+            'assessment_id' => $grade->assessment_id,
+            'class_id' => $grade->class_id,
+        ] as $field => $value) {
+            $this->patchJson("/api/grades/{$grade->id}", [$field => $value])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors($field);
+        }
+
+        $this->patchJson("/api/grades/{$grade->id}", ['class_id' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('class_id');
+
+        $this->assertDatabaseHas('grades', [
+            'id' => $grade->id,
+            'enrollment_id' => $grade->enrollment_id,
+            'assessment_id' => $grade->assessment_id,
+            'class_id' => $grade->class_id,
+            'score' => 15,
+        ]);
+        $this->assertDatabaseCount('grade_histories', 0);
     }
 
     public function test_grade_score_cannot_be_changed_without_a_reason(): void
