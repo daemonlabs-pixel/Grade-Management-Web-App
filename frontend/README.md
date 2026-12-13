@@ -1,100 +1,100 @@
-# SGMS – Application Frontend
+# SGMS – Frontend Application
 
-Cette application React constitue l'interface utilisateur du **Student Grade Management System (SGMS)**. Elle communique avec l'API REST développée avec Laravel, accessible sous le préfixe `/api`.
+This React application provides the user interface for the **Student Grade Management System (SGMS)**. It communicates with the Laravel-developed REST API, which is accessible under the `/api` prefix.
 
-## Prérequis
+## Prerequisites
 
-- Node.js et npm.
-- Le backend Laravel installé et configuré.
-- Le serveur backend accessible à l'adresse `http://127.0.0.1:8000`.
+- Node.js and npm.
+- The Laravel backend installed and configured.
+- The backend server accessible at `http://127.0.0.1:8000`.
 
-## Installation et démarrage
+## Installation and Startup
 
-Depuis ce dossier (`frontend/`) :
+From this directory (`frontend/`):
 
 ```bash
 npm install
 npm run dev
 ```
 
-L'application est accessible par défaut à l'adresse :
+The application is available by default at:
 
 ```text
 http://localhost:5173
 ```
 
-Le serveur backend doit être démarré séparément depuis le dossier `backend/` :
+The backend server must be started separately from the `backend/` directory:
 
 ```bash
 php artisan serve
 ```
 
-## Configuration de l'API
+## API Configuration
 
-Vite configure par défaut un proxy permettant de rediriger les requêtes `/api` vers le backend Laravel.
+Vite is configured by default with a proxy that forwards `/api` requests to the Laravel backend.
 
-Deux variables d'environnement permettent de personnaliser cette configuration :
+Two environment variables allow you to customize this configuration:
 
 | Variable | Description |
 |---|---|
-| `VITE_BACKEND_URL` | Modifie l'adresse cible du proxy Vite. |
-| `VITE_API_BASE_URL` | Modifie l'adresse de base utilisée par le frontend pour communiquer avec l'API. |
+| `VITE_BACKEND_URL` | Changes the target address of the Vite proxy. |
+| `VITE_API_BASE_URL` | Changes the base URL used by the frontend to communicate with the API. |
 
-Par défaut, le backend est accessible à l'adresse `http://127.0.0.1:8000`.
+By default, the backend is accessible at `http://127.0.0.1:8000`.
 
-## Compte administrateur initial
+## Initial Administrator Account
 
-L'application ne propose pas d'inscription publique pour les administrateurs.
+The application does not provide public registration for administrator accounts.
 
-Pour créer le premier compte administrateur :
+To create the first administrator account:
 
-1. Configurer les variables suivantes dans le fichier `backend/.env` :
+1. Configure the following variables in the `backend/.env` file:
 
 ```env
-ADMIN_NAME="Administrateur SGMS"
+ADMIN_NAME="SGMS Administrator"
 ADMIN_EMAIL="admin@example.com"
-ADMIN_PASSWORD="VotreMotDePasseSecurise"
+ADMIN_PASSWORD="YourSecurePassword"
 ```
 
-2. Depuis le dossier `backend/`, exécuter :
+2. From the `backend/` directory, run:
 
 ```bash
 php artisan db:seed
 ```
 
-Le `AdminUserSeeder` crée un compte administrateur avec le rôle `ADMIN`, approuvé et actif, si l'adresse e-mail configurée n'existe pas déjà.
+The `AdminUserSeeder` creates an administrator account with the `ADMIN` role, approved and active, if the configured email address does not already exist.
 
-Le mot de passe est automatiquement haché. Le seeder ne remplace pas les informations d'un compte existant.
+The password is automatically hashed. The seeder does not overwrite the information of an existing account.
 
-Il suffit ensuite de se connecter depuis la page de connexion du frontend avec les identifiants configurés.
+You can then log in through the frontend login page using the configured credentials.
 
-**Important :** les identifiants administrateur doivent rester dans le fichier d'environnement du backend. Ne jamais les placer dans les variables d'environnement du frontend ou dans le code source.
+**Important:** Administrator credentials must remain in the backend environment file. Never place them in frontend environment variables or source code.
 
-## Inscription publique et approbation des comptes
+## Public Registration and Account Approval
 
-L'inscription publique est réservée aux comptes ordinaires.
+Public registration is reserved for regular user accounts.
 
-Lorsqu'un utilisateur s'inscrit :
+When a user registers:
 
-- Son compte est créé avec le statut `PENDING`.
-- Son rôle reste initialement `NULL`.
-- Aucun profil élève, enseignant ou parent/tuteur n'est créé automatiquement.
+- Their account is created with the `PENDING` status.
+- Their role is initially set to `NULL`.
+- No student, teacher, or parent/guardian profile is created automatically.
 
-L'administrateur doit ensuite approuver le compte, lui attribuer un rôle et l'associer à un profil scolaire existant depuis la gestion des comptes utilisateurs.
+The administrator must then approve the account, assign it a role, and associate it with an existing school profile through the user account management interface.
 
-L'accès à l'espace correspondant devient disponible une fois ces opérations effectuées.
+Access to the corresponding user area becomes available once these operations have been completed.
 
-## Documentation de l'API
+## API Documentation
 
-- [Inventaire de couverture de l'API](./API_COVERAGE.md) : correspondance entre les routes implémentées et les écrans frontend.
-- [Documentation de l'intégration frontend/API](../docs/FRONTEND_API_INTEGRATION.md) : validation des requêtes, formats des réponses, filtres et règles d'autorisation.
+- [API Coverage Inventory](./API_COVERAGE.md): Mapping between implemented routes and frontend screens.
+- [Frontend/API Integration Documentation](../docs/FRONTEND_API_INTEGRATION.md): Request validation, response formats, filters, and authorization rules.
 
-## Commandes disponibles
+## Available Commands
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `npm install` | Installation des dépendances. |
-| `npm run dev` | Démarrage du serveur de développement. |
-| `npm run build` | Génération du bundle de production. |
-| `npm run preview` | Prévisualisation du bundle de production. |
-| `npm run test:routes` | Exécution des tests frontend avec Playwright. |
+| `npm install` | Installs dependencies. |
+| `npm run dev` | Starts the development server. |
+| `npm run build` | Generates the production build bundle. |
+| `npm run preview` | Previews the production build. |
+| `npm run test:routes` | Runs frontend tests using Playwright. |

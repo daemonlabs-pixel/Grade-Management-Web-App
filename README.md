@@ -1,259 +1,271 @@
+
 # Student Grade Management System (SGMS)
 
-**Système de gestion des notes et du suivi scolaire**
+**School Grade and Academic Progress Management System**
 
-SGMS est une application web de gestion scolaire conçue pour les établissements d'enseignement primaire et secondaire. Elle permet de centraliser la gestion des élèves, des enseignants, des classes, des évaluations, des notes, des délibérations et des bulletins scolaires au sein d'une plateforme sécurisée.
+SGMS is a web-based school management application designed for primary and secondary educational institutions. It centralises the management of students, teachers, classes, assessments, grades, academic deliberations and school report cards within a secure platform.
 
-L'application repose sur une architecture client-serveur composée d'une API REST développée avec Laravel et d'une interface utilisateur développée avec React.
+The application follows a client-server architecture consisting of a REST API developed with Laravel and a user interface built with React.
 
-Elle propose quatre espaces distincts : Administrateur, Enseignant, Élève et Parent/Tuteur, chacun disposant de fonctionnalités et de permissions adaptées à son rôle.
-
----
-
-## Sommaire
-
-- [Présentation du projet](#présentation-du-projet)
-- [Fonctionnalités](#fonctionnalités)
-  - [Espace Administrateur](#1-espace-administrateur)
-  - [Espace Enseignant](#2-espace-enseignant)
-  - [Espace Élève](#3-espace-élève)
-  - [Espace Parent ou Tuteur](#4-espace-parent-ou-tuteur)
-- [Circuit académique](#circuit-académique)
-- [Architecture technique](#architecture-technique)
-- [Structure du projet](#structure-du-projet)
-- [Modèle de données](#modèle-de-données)
-- [Sécurité](#sécurité)
-- [Installation et configuration](#installation-et-configuration)
-- [Exécution de l'application](#exécution-de-lapplication)
-- [Tests](#tests)
-- [Documentation de l'API](#documentation-de-lapi)
-- [État du projet](#état-du-projet)
+It provides four separate user spaces: Administrator, Teacher, Student and Parent/Guardian. Each space offers features and permissions tailored to the user's role.
 
 ---
 
-## Présentation du projet
+## Table of Contents
 
-La gestion scolaire implique de nombreuses opérations : inscriptions, affectations des enseignants, organisation des classes, évaluations, saisie et validation des notes, délibérations et publication des résultats.
-
-SGMS vise à simplifier et sécuriser ces opérations en proposant un système centralisé dans lequel chaque acteur intervient selon ses responsabilités.
-
-### Objectifs principaux
-
-- Centraliser les informations scolaires et académiques.
-- Faciliter la gestion des élèves, des enseignants et des responsables légaux.
-- Automatiser le calcul des moyennes et des résultats scolaires.
-- Assurer la traçabilité des modifications apportées aux notes.
-- Organiser un circuit de validation des notes et des délibérations.
-- Générer et publier les bulletins scolaires.
-- Permettre aux élèves et à leurs responsables de consulter les informations scolaires autorisées.
-- Garantir la confidentialité des données grâce à une gestion des rôles et des permissions.
-
----
-
-## Fonctionnalités
-
-### 1. Espace Administrateur
-
-L'administrateur dispose des fonctionnalités de gestion et de supervision de l'ensemble de l'établissement.
-
-#### Gestion des comptes et des utilisateurs
-
-- Consultation des comptes utilisateurs.
-- Validation ou rejet des demandes d'inscription.
-- Activation et désactivation des comptes.
-- Attribution des rôles : administrateur, enseignant, élève et parent/tuteur.
-- Association d'un compte utilisateur à un profil scolaire existant.
-- Modification et gestion des associations entre comptes et profils.
-
-#### Gestion de la structure scolaire
-
-- Gestion des années scolaires.
-- Gestion des périodes académiques (trimestres ou semestres).
-- Gestion des niveaux d'enseignement.
-- Gestion des programmes et des filières.
-- Gestion des spécialisations.
-- Gestion des classes.
-- Gestion des matières.
-- Gestion des matières associées aux classes.
-- Configuration des coefficients des matières.
-
-#### Gestion du personnel et des élèves
-
-- Création et modification des profils enseignants.
-- Création et modification des profils élèves.
-- Création et modification des profils parents/tuteurs.
-- Gestion des relations entre élèves et parents/tuteurs.
-- Gestion des inscriptions scolaires.
-- Affectation des enseignants aux classes et aux matières.
-
-#### Gestion des évaluations et des notes
-
-- Configuration des barèmes de notation.
-- Gestion des types d'évaluation.
-- Création et gestion des évaluations.
-- Définition des notes maximales et des coefficients.
-- Consultation et gestion des notes.
-- Consultation de l'historique des modifications des notes.
-- Validation ou rejet des notes soumises par les enseignants.
-
-#### Gestion des délibérations
-
-- Consultation des propositions de résultats soumises par les enseignants.
-- Acceptation ou rejet des propositions.
-- Création et gestion des résultats officiels de délibération.
-- Validation des résultats.
-- Clôture des délibérations lorsque les conditions requises sont remplies.
-
-#### Gestion des bulletins scolaires
-
-- Génération des bulletins à partir des résultats officiels.
-- Calcul des moyennes générales et des rangs.
-- Consultation et modification des bulletins en brouillon.
-- Ajout de commentaires et d'appréciations.
-- Publication des bulletins scolaires.
+- [Project Overview](#project-overview)
+- [Features](#features)
+  - [1. Administrator Space](#1-administrator-space)
+  - [2. Teacher Space](#2-teacher-space)
+  - [3. Student Space](#3-student-space)
+  - [4. Parent or Guardian Space](#4-parent-or-guardian-space)
+- [Academic Workflow](#academic-workflow)
+- [Technical Architecture](#technical-architecture)
+- [Project Structure](#project-structure)
+- [Data Model](#data-model)
+- [Security](#security)
+- [Installation and Configuration](#installation-and-configuration)
+- [Running the Application](#running-the-application)
+- [Testing](#testing)
+- [API Documentation](#api-documentation)
+- [Project Status](#project-status)
+- [Author and Contributions](#author-and-contributions)
+- [License](#license)
 
 ---
 
-### 2. Espace Enseignant
+## Project Overview
 
-L'espace enseignant permet de gérer les activités pédagogiques liées aux classes et aux matières qui lui sont attribuées.
+School administration involves numerous operations, including student enrolment, teacher assignments, class organisation, assessments, grade entry and validation, academic deliberations and result publication.
 
-Fonctionnalités :
+SGMS aims to simplify and secure these operations by providing a centralised system in which each participant performs tasks according to their responsibilities.
 
-- Consultation des affectations pédagogiques.
-- Consultation des classes et des élèves concernés.
-- Consultation des inscriptions scolaires.
-- Consultation des évaluations.
-- Saisie des notes des élèves.
-- Modification des notes selon les règles de gestion.
-- Consultation de l'historique des notes.
-- Soumission des notes pour validation administrative.
-- Suivi de l'état de validation des notes.
-- Création de propositions de résultats de délibération.
-- Suivi des propositions soumises.
-- Consultation des résultats et des bulletins accessibles.
+### Main Objectives
+
+- Centralise school and academic information.
+- Simplify the management of students, teachers and legal guardians.
+- Automate the calculation of averages and academic results.
+- Maintain an audit trail of grade modifications.
+- Establish a structured grade validation and deliberation workflow.
+- Generate and publish school report cards.
+- Allow students and their guardians to access authorised academic information.
+- Protect data confidentiality through role-based access control and permissions.
 
 ---
 
-### 3. Espace Élève
+## Features
 
-Chaque élève connecté dispose d'un espace personnel permettant de consulter ses informations scolaires.
+### 1. Administrator Space
 
-Fonctionnalités :
+The administrator has access to management and supervision features across the entire institution.
 
-- Consultation du profil personnel.
-- Consultation des inscriptions scolaires.
-- Consultation des informations de classe.
-- Consultation des notes obtenues.
-- Consultation des résultats officiels de délibération.
-- Consultation des moyennes scolaires.
-- Consultation des bulletins publiés.
+#### Account and User Management
 
-Les élèves ne peuvent accéder qu'aux données associées à leur propre profil.
+- View user accounts.
+- Approve or reject registration requests.
+- Activate and deactivate accounts.
+- Assign roles: administrator, teacher, student and parent/guardian.
+- Link user accounts to existing school profiles.
+- Modify and manage account-to-profile associations.
 
----
+#### School Structure Management
 
-### 4. Espace Parent ou Tuteur
+- Manage academic years.
+- Manage academic periods (terms or semesters).
+- Manage education levels.
+- Manage educational programmes and streams.
+- Manage specialisations.
+- Manage classes.
+- Manage subjects.
+- Manage subjects assigned to classes.
+- Configure subject coefficients.
 
-L'espace parent/tuteur permet de suivre la scolarité des élèves qui lui sont associés.
+#### Staff and Student Management
 
-Fonctionnalités :
+- Create and update teacher profiles.
+- Create and update student profiles.
+- Create and update parent/guardian profiles.
+- Manage relationships between students and their parents/guardians.
+- Manage student enrolments.
+- Assign teachers to classes and subjects.
 
-- Consultation de la liste des élèves associés au compte.
-- Consultation du profil des élèves concernés.
-- Consultation des inscriptions scolaires.
-- Consultation des notes.
-- Consultation des résultats officiels de délibération.
-- Consultation des moyennes.
-- Consultation des bulletins publiés.
+#### Assessment and Grade Management
 
-L'accès est strictement limité aux élèves associés au parent ou tuteur connecté.
+- Configure grading scales.
+- Manage assessment types.
+- Create and manage assessments.
+- Define maximum scores and assessment coefficients.
+- View and manage grades.
+- View grade modification history.
+- Approve or reject grades submitted by teachers.
 
----
+#### Academic Deliberation Management
 
-## Circuit académique
+- Review result proposals submitted by teachers.
+- Approve or reject proposals.
+- Create and manage official deliberation results.
+- Validate results.
+- Close deliberations once all required conditions have been met.
 
-SGMS organise les opérations scolaires selon un circuit structuré afin de garantir la cohérence et la traçabilité des résultats.
+#### School Report Card Management
 
-### Déroulement général
-
-1. **Inscription et approbation des comptes**
-   - Un utilisateur soumet une demande d'inscription.
-   - Le compte reste en attente de validation.
-   - L'administrateur approuve ou rejette la demande.
-   - En cas d'approbation, il attribue le rôle et associe le profil scolaire correspondant.
-
-2. **Organisation de l'établissement**
-   - Création des années scolaires et des périodes académiques.
-   - Configuration des niveaux, classes et matières.
-   - Création des profils des élèves et enseignants.
-   - Gestion des inscriptions et des affectations pédagogiques.
-
-3. **Création des évaluations**
-   - L'administrateur configure les barèmes et les types d'évaluation.
-   - Les évaluations sont créées pour les classes, matières et périodes concernées.
-
-4. **Saisie des notes**
-   - Les enseignants saisissent les notes des élèves.
-   - Les modifications importantes sont tracées dans l'historique des notes.
-
-5. **Validation des notes**
-   - Les enseignants soumettent les notes à validation.
-   - L'administrateur examine et approuve ou rejette les soumissions.
-
-6. **Délibérations**
-   - Les enseignants soumettent leurs propositions de résultats.
-   - L'administrateur examine les propositions.
-   - Les résultats officiels sont créés et validés.
-
-7. **Clôture des délibérations**
-   - Une délibération ne peut être clôturée tant que les conditions de validation requises ne sont pas satisfaites.
-
-8. **Génération et publication des bulletins**
-   - Les bulletins sont générés à partir des résultats officiels.
-   - Les moyennes et les rangs sont calculés.
-   - L'administrateur vérifie et publie les bulletins.
-
-9. **Consultation des résultats**
-   - Les élèves et leurs parents/tuteurs consultent les résultats et les bulletins publiés depuis leurs espaces respectifs.
+- Generate report cards from official results.
+- Calculate overall averages and rankings.
+- View and modify draft report cards.
+- Add comments and teacher remarks.
+- Publish school report cards.
 
 ---
 
-## Architecture technique
+### 2. Teacher Space
 
-Le projet utilise une architecture séparant clairement le frontend, le backend et la base de données.
+The teacher space allows teachers to manage educational activities related to their assigned classes and subjects.
 
-### Technologies utilisées
+Features:
 
-| Composant | Technologies |
+- View teaching assignments.
+- View assigned classes and their students.
+- View student enrolments.
+- View assessments.
+- Enter student grades.
+- Modify grades according to the applicable management rules.
+- View grade history.
+- Submit grades for administrative validation.
+- Track grade validation status.
+- Create academic result proposals.
+- Track submitted proposals.
+- View accessible academic results and report cards.
+
+---
+
+### 3. Student Space
+
+Each authenticated student has a personal space where they can access their academic information.
+
+Features:
+
+- View personal profile information.
+- View school enrolments.
+- View class information.
+- View obtained grades.
+- View official academic deliberation results.
+- View academic averages.
+- Access published report cards.
+
+Students can only access data associated with their own profiles.
+
+---
+
+### 4. Parent or Guardian Space
+
+The parent/guardian space allows users to monitor the academic progress of students associated with their accounts.
+
+Features:
+
+- View the list of associated students.
+- View the profiles of those students.
+- View school enrolments.
+- View grades.
+- View official academic deliberation results.
+- View academic averages.
+- Access published report cards.
+
+Access is strictly limited to students associated with the authenticated parent or guardian account.
+
+---
+
+## Academic Workflow
+
+SGMS organises school operations into a structured workflow to ensure consistency and traceability throughout the academic process.
+
+### General Workflow
+
+**1. Registration and Account Approval**
+
+- A user submits a registration request.
+- The account remains pending until approval.
+- The administrator approves or rejects the request.
+- Once approved, the administrator assigns a role and links the account to the corresponding school profile.
+
+**2. School Organisation**
+
+- Create academic years and academic periods.
+- Configure education levels, classes and subjects.
+- Create student and teacher profiles.
+- Manage enrolments and teaching assignments.
+
+**3. Assessment Creation**
+
+- The administrator configures grading scales and assessment types.
+- Assessments are created for the relevant classes, subjects and academic periods.
+
+**4. Grade Entry**
+
+- Teachers enter student grades.
+- Significant grade modifications are recorded in the grade history.
+
+**5. Grade Validation**
+
+- Teachers submit grades for validation.
+- The administrator reviews and approves or rejects the submissions.
+
+**6. Academic Deliberations**
+
+- Teachers submit their proposed academic results.
+- The administrator reviews the proposals.
+- Official results are created and validated.
+
+**7. Closing Academic Deliberations**
+
+- A deliberation cannot be closed until all required validation conditions have been satisfied.
+
+**8. Report Card Generation and Publication**
+
+- Report cards are generated from official results.
+- Academic averages and rankings are calculated.
+- The administrator reviews and publishes the report cards.
+
+**9. Academic Result Consultation**
+
+- Students and their parents/guardians access results and published report cards through their respective spaces.
+
+---
+
+## Technical Architecture
+
+The project uses an architecture that clearly separates the frontend, backend and database layers.
+
+### Technologies Used
+
+| Component | Technologies |
 |---|---|
-| Interface utilisateur | React 18, JavaScript |
-| Outil de développement frontend | Vite 6 |
-| Styles | Tailwind CSS 3 |
-| Navigation | React Router 7 |
-| Requêtes HTTP | Axios |
-| Gestion des données | TanStack Query |
+| User Interface | React 18, JavaScript |
+| Frontend Development Tool | Vite 6 |
+| Styling | Tailwind CSS 3 |
+| Routing | React Router 7 |
+| HTTP Requests | Axios |
+| Data Management | TanStack Query |
 | Internationalisation | i18next, react-i18next |
 | Backend | PHP 8.3+, Laravel 13 |
-| API | API REST |
-| Authentification API | Laravel Sanctum |
+| API | REST API |
+| API Authentication | Laravel Sanctum |
 | ORM | Eloquent |
-| Base de données | PostgreSQL |
-| Tests backend | PHPUnit, Laravel Testing |
-| Tests frontend | Playwright |
-| Gestion de versions | Git, GitHub |
+| Database | PostgreSQL |
+| Backend Testing | PHPUnit, Laravel Testing |
+| Frontend Testing | Playwright |
+| Version Control | Git, GitHub |
 
-### Communication entre les composants
+### Component Communication
 
-- Le frontend React communique avec le backend Laravel via des requêtes HTTP.
-- Le backend expose les fonctionnalités sous forme d'API REST.
-- Laravel Sanctum assure l'authentification par jetons.
-- Eloquent gère les interactions avec PostgreSQL.
-- Les règles métier sont principalement centralisées dans les services backend.
+- The React frontend communicates with the Laravel backend through HTTP requests.
+- The backend exposes application functionality through a REST API.
+- Laravel Sanctum handles token-based authentication.
+- Eloquent manages interactions with PostgreSQL.
+- Business logic is primarily centralised in backend services.
 
 ---
 
-## Structure du projet
+## Project Structure
 
 ```text
 Student Grade Management Web-App/
@@ -314,15 +326,15 @@ Student Grade Management Web-App/
 └── README.md
 ```
 
-*Cette représentation présente les principaux dossiers et composants du projet. Les fichiers de dépendances et les fichiers générés ne sont pas inclus.*
+*This representation shows the main project directories and components. Dependency files and generated files are not included.*
 
 ---
 
-## Modèle de données
+## Data Model
 
-La base de données repose sur plusieurs entités interconnectées permettant de gérer les opérations scolaires.
+The database is built around several interconnected entities that support school management operations.
 
-### Utilisateurs et profils
+### Users and Profiles
 
 - `users`
 - `students`
@@ -330,7 +342,7 @@ La base de données repose sur plusieurs entités interconnectées permettant de
 - `guardians`
 - `student_guardians`
 
-### Organisation scolaire
+### School Organisation
 
 - `academic_years`
 - `academic_periods`
@@ -343,7 +355,7 @@ La base de données repose sur plusieurs entités interconnectées permettant de
 - `enrollments`
 - `teacher_assignments`
 
-### Évaluations et notes
+### Assessments and Grades
 
 - `assessment_types`
 - `grading_scales`
@@ -352,52 +364,52 @@ La base de données repose sur plusieurs entités interconnectées permettant de
 - `grade_histories`
 - `grade_validations`
 
-### Délibérations et bulletins
+### Academic Deliberations and Report Cards
 
 - `deliberations`
 - `deliberation_results`
 - `report_cards`
 - `report_card_items`
 
-Les relations entre ces entités assurent la cohérence des données et permettent de suivre le parcours scolaire des élèves.
+Relationships between these entities ensure data consistency and make it possible to track students' academic progress.
 
 ---
 
-## Sécurité
+## Security
 
-La sécurité constitue un élément essentiel de l'application.
+Security is an essential aspect of the application.
 
-Les mécanismes mis en place comprennent notamment :
+The implemented mechanisms include:
 
-- Authentification avec Laravel Sanctum.
-- Gestion des rôles : `ADMIN`, `TEACHER`, `STUDENT`, `GUARDIAN`.
-- Validation des comptes avant l'accès aux fonctionnalités protégées.
-- Contrôle de l'état actif ou inactif des comptes.
-- Protection des routes selon les rôles.
-- Validation des données reçues par l'API avec les Form Requests Laravel.
-- Vérification des associations entre les utilisateurs et leurs profils scolaires.
-- Restriction de l'accès aux données des élèves selon le compte connecté.
-- Traçabilité des modifications des notes.
-- Utilisation de transactions pour les opérations métier sensibles.
-- Protection contre les modifications non autorisées des résultats officiels.
+- Authentication using Laravel Sanctum.
+- Role management: `ADMIN`, `TEACHER`, `STUDENT`, `GUARDIAN`.
+- Account validation before access to protected features.
+- Account activation and deactivation controls.
+- Role-based route protection.
+- API request validation using Laravel Form Requests.
+- Verification of associations between users and their school profiles.
+- Restricted access to student data based on the authenticated account.
+- Tracking of grade modifications.
+- Database transactions for sensitive business operations.
+- Protection against unauthorised modifications to official results.
 
-Les identifiants et les paramètres sensibles doivent être conservés dans les fichiers d'environnement et ne doivent jamais être publiés dans le dépôt Git.
+Credentials and sensitive configuration parameters must be stored in environment files and must never be published in the Git repository.
 
 ---
 
-## Installation et configuration
+## Installation and Configuration
 
-### Prérequis
+### Prerequisites
 
-Avant de commencer, assurez-vous de disposer des outils suivants :
+Before getting started, make sure you have the following tools installed:
 
-- PHP 8.3 ou version supérieure.
+- PHP 8.3 or later.
 - Composer.
-- Node.js et npm.
+- Node.js and npm.
 - PostgreSQL.
 - Git.
 
-### 1. Cloner le projet
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/daemonlabs-pixel/Grade-Management-Web-App.git
@@ -405,41 +417,41 @@ git clone https://github.com/daemonlabs-pixel/Grade-Management-Web-App.git
 cd Grade-Management-Web-App
 ```
 
-### 2. Configuration du backend
+### 2. Backend Configuration
 
-Accédez au dossier backend :
+Navigate to the backend directory:
 
 ```bash
 cd backend
 ```
 
-Installez les dépendances PHP :
+Install PHP dependencies:
 
 ```bash
 composer install
 ```
 
-Créez le fichier d'environnement :
+Create the environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Sous Windows PowerShell, vous pouvez utiliser :
+On Windows PowerShell, you can use:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Générez la clé de l'application :
+Generate the application key:
 
 ```bash
 php artisan key:generate
 ```
 
-### 3. Configuration de la base de données
+### 3. Database Configuration
 
-Dans le fichier `backend/.env`, configurez les paramètres de connexion PostgreSQL :
+In `backend/.env`, configure your PostgreSQL connection settings:
 
 ```env
 DB_CONNECTION=pgsql
@@ -447,70 +459,70 @@ DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=sgms
 DB_USERNAME=postgres
-DB_PASSWORD=votre_mot_de_passe
+DB_PASSWORD=your_password
 ```
 
-Créez au préalable une base de données PostgreSQL correspondant au nom configuré.
+Make sure to create a PostgreSQL database matching the configured database name beforehand.
 
-### 4. Configuration du compte administrateur initial
+### 4. Initial Administrator Account Configuration
 
-Configurez les variables suivantes dans `backend/.env` :
+Configure the following environment variables in `backend/.env`:
 
 ```env
-ADMIN_NAME="Administrateur SGMS"
+ADMIN_NAME="SGMS Administrator"
 ADMIN_EMAIL="admin@example.com"
-ADMIN_PASSWORD="VotreMotDePasseSecurise"
+ADMIN_PASSWORD="YourSecurePassword"
 ```
 
-Exécutez ensuite le seeder administrateur :
+Then execute the administrator seeder:
 
 ```bash
 php artisan db:seed --class=AdminUserSeeder
 ```
 
-Ce seeder permet de créer le compte administrateur initial.
+This seeder creates the initial administrator account.
 
-### 5. Exécuter les migrations
+### 5. Run Database Migrations
 
 ```bash
 php artisan migrate
 ```
 
-Pour créer les tables de la base de données.
+This creates the database tables.
 
-### 6. Démarrer le backend
+### 6. Start the Backend
 
 ```bash
 php artisan serve
 ```
 
-Par défaut, l'API est accessible à l'adresse :
+By default, the API is available at:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-### 7. Configuration du frontend
+### 7. Frontend Configuration
 
-Ouvrez un second terminal et accédez au dossier frontend :
+Open a second terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
 ```
 
-Installez les dépendances :
+Install frontend dependencies:
 
 ```bash
 npm install
 ```
 
-Démarrez le serveur de développement :
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Par défaut, l'interface est accessible à l'adresse :
+By default, the user interface is available at:
 
 ```text
 http://localhost:5173
@@ -518,72 +530,72 @@ http://localhost:5173
 
 ---
 
-## Exécution de l'application
+## Running the Application
 
-Pour utiliser l'application en environnement local, les deux serveurs doivent fonctionner simultanément :
+To use the application locally, both servers must be running simultaneously:
 
-| Composant | Commande | Adresse |
+| Component | Command | Address |
 |---|---|---|
-| Backend Laravel | `php artisan serve` | `http://127.0.0.1:8000` |
-| Frontend React | `npm run dev` | `http://localhost:5173` |
+| Laravel Backend | `php artisan serve` | `http://127.0.0.1:8000` |
+| React Frontend | `npm run dev` | `http://localhost:5173` |
 
-Vérifiez également que la configuration de l'URL de l'API dans le frontend correspond à l'adresse du backend.
+Also make sure that the API URL configured in the frontend matches the backend address.
 
 ---
 
-## Tests
+## Testing
 
-Le projet comprend des tests backend et frontend afin de vérifier le fonctionnement des fonctionnalités et de limiter les régressions.
+The project includes backend and frontend tests to verify functionality and help prevent regressions.
 
-### Tests backend
+### Backend Tests
 
-Depuis le dossier `backend` :
+From the `backend` directory, run:
 
 ```bash
 php artisan test
 ```
 
-Les tests couvrent notamment :
+The tests cover areas including:
 
-- Les opérations CRUD.
-- L'authentification et la sécurité des comptes.
-- Les permissions selon les rôles.
-- Les inscriptions et affectations.
-- La gestion des notes et leur historique.
-- La validation des notes.
-- Les délibérations et les résultats officiels.
-- La génération et la publication des bulletins.
-- Les accès des espaces élève, enseignant et parent/tuteur.
+- CRUD operations.
+- Authentication and account security.
+- Role-based permissions.
+- Enrolments and teaching assignments.
+- Grade management and grade history.
+- Grade validation.
+- Academic deliberations and official results.
+- Report card generation and publication.
+- Access to student, teacher and parent/guardian spaces.
 
-### Tests frontend
+### Frontend Tests
 
-Depuis le dossier `frontend` :
+From the `frontend` directory, run:
 
 ```bash
 npm run build
 ```
 
-Pour vérifier la compilation de production.
+This checks the production build.
 
-Pour exécuter les tests Playwright :
+To run Playwright tests:
 
 ```bash
 npm run test:routes
 ```
 
-Les tests frontend couvrent notamment la navigation, les accès selon les rôles et plusieurs parcours fonctionnels de l'application.
+Frontend tests cover navigation, role-based access and several functional application workflows.
 
 ---
 
-## Documentation de l'API
+## API Documentation
 
-La documentation complémentaire relative à l'intégration frontend et aux endpoints de l'API est disponible dans :
+Additional documentation regarding frontend integration and API endpoints is available in:
 
 ```text
 frontend/API_COVERAGE.md
 ```
 
-D'autres documents techniques sont disponibles dans le dossier `docs/` :
+Other technical documents are available in the `docs/` directory:
 
 - `BACKEND_ENHANCEMENT_PROPOSAL.md`
 - `FRONTEND_API_INTEGRATION.md`
@@ -591,46 +603,49 @@ D'autres documents techniques sont disponibles dans le dossier `docs/` :
 
 ---
 
-## État du projet
+## Project Status
 
-Les principales fonctionnalités du système ont été développées et le parcours académique principal a été testé de bout en bout.
+The main system features have been developed, and the primary academic workflow has been tested end to end.
 
-Les quatre espaces utilisateurs sont opérationnels :
+All four user spaces are operational:
 
-- Administrateur
-- Enseignant
-- Élève
-- Parent/Tuteur
+- Administrator
+- Teacher
+- Student
+- Parent/Guardian
 
-Le parcours complet testé comprend :
+The tested end-to-end workflow includes:
 
-- Inscription et approbation des comptes.
-- Association des comptes aux profils scolaires.
-- Organisation des classes et affectations.
-- Création des évaluations.
-- Saisie et validation des notes.
-- Soumission et validation des propositions de délibération.
-- Création des résultats officiels.
-- Génération et publication des bulletins.
-- Consultation des résultats par les élèves et leurs parents/tuteurs.
-
----
-
-## Auteur et contribution
-
-Ce projet a été développé dans le cadre d'un projet de gestion scolaire.
-
-Les contributions, suggestions et signalements de problèmes sont les bienvenus.
-
-Pour toute contribution :
-
-1. Créez une branche dédiée.
-2. Effectuez vos modifications.
-3. Vérifiez que les tests concernés passent.
-4. Soumettez une Pull Request avec une description claire des changements.
+- User registration and account approval.
+- Linking accounts to school profiles.
+- Class organisation and teaching assignments.
+- Assessment creation.
+- Grade entry and validation.
+- Submission and validation of academic deliberation proposals.
+- Creation of official results.
+- Report card generation and publication.
+- Result consultation by students and their parents/guardians.
 
 ---
 
-## Licence
+## Author and Contributions
 
-Aucune licence open source n'est actuellement spécifiée pour ce projet.
+This project was developed as part of a school management system project.
+
+Contributions, suggestions and issue reports are welcome.
+
+To contribute:
+
+1. Create a dedicated branch.
+2. Make your changes.
+3. Ensure that the relevant tests pass.
+4. Submit a Pull Request with a clear description of your changes.
+
+---
+
+## License AND Attribution
+If you use, modify, or build upon SGMS, I would appreciate a mention of
+DaemonLabs and a link to the original repository.
+
+Original project:
+https://github.com/daemonlabs-pixel/Grade-Management-Web-App
